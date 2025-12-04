@@ -1,0 +1,320 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Óptica Centro Visual | PWA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <!-- Rutas relativas para GitHub Pages (./) -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <h1><i class="fas fa-glasses"></i> Centro Visual</h1>
+      <div class="user-info">
+        <span id="user-email">Cargando...</span>
+        <button id="logoutBtn" class="btn-secondary" style="display:none">Salir</button>
+      </div>
+    </header>
+
+    <main id="auth-view" class="view active">
+      <div class="card auth-card">
+        <h2 style="text-align: center; color: #38bdf8;">Bienvenido</h2>
+        <p style="text-align: center; margin-bottom: 1.5rem; color: #94a3b8;">Sistema Integral de Gestión Óptica</p>
+        <div style="display:flex; flex-direction:column; gap:0.5rem;">
+            <input type="email" id="login-email" placeholder="Correo electrónico" />
+            <input type="password" id="login-password" placeholder="Contraseña" />
+            <button id="loginBtn" class="btn-primary">Iniciar Sesión</button>
+            <p style="text-align:center; margin-top:1rem; font-size:0.8rem; color:#64748b;">
+               ¿No tienes cuenta? <button id="registerToggle" class="link">Regístrate aquí</button>
+            </p>
+        </div>
+        <div id="register-section" class="hidden" style="margin-top:1rem; border-top:1px solid #334155; padding-top:1rem;">
+             <input type="text" id="reg-nombre" placeholder="Nombre completo" />
+             <input type="email" id="reg-email" placeholder="Correo electrónico" />
+             <input type="password" id="reg-password" placeholder="Contraseña" />
+             <select id="reg-rol">
+                 <option value="vendedor">Vendedor</option>
+                 <option value="optometrista">Optometrista</option>
+                 <option value="gerente">Gerente</option>
+             </select>
+             <button id="registerBtn" class="btn-secondary" style="width:100%">Crear Cuenta</button>
+        </div>
+        <p id="auth-message" class="message" style="text-align: center; margin-top:1rem;"></p>
+      </div>
+    </main>
+
+    <main id="main-view" class="view">
+      <nav class="sidebar">
+        <button class="nav-btn active" data-section="dashboard"><i class="fas fa-chart-pie"></i> Dashboard</button>
+        <button class="nav-btn" data-section="clientes"><i class="fas fa-users"></i> Clientes</button>
+        <button class="nav-btn" data-section="productos"><i class="fas fa-box-open"></i> Productos</button>
+        <button class="nav-btn" data-section="citas"><i class="fas fa-calendar-alt"></i> Citas</button>
+        <button class="nav-btn" data-section="recetas"><i class="fas fa-eye"></i> Recetas</button>
+        <button class="nav-btn" data-section="pos"><i class="fas fa-cash-register"></i> Ventas POS</button>
+        <button class="nav-btn" data-section="garantias"><i class="fas fa-shield-alt"></i> Garantías</button>
+        <button class="nav-btn" data-section="taller"><i class="fas fa-tools"></i> Taller</button>
+        <button class="nav-btn" data-section="reportes"><i class="fas fa-file-invoice-dollar"></i> Reportes</button>
+      </nav>
+
+      <section class="content">
+        <!-- DASHBOARD -->
+        <section id="section-dashboard" class="section active">
+          <h2>Dashboard</h2>
+          <div class="grid">
+            <div class="card stat-card"><h3>Clientes</h3><p id="stat-clientes">0</p></div>
+            <div class="card stat-card"><h3>Productos</h3><p id="stat-productos">0</p></div>
+            <div class="card stat-card"><h3>Citas Hoy</h3><p id="stat-citas">0</p></div>
+            <div class="card stat-card"><h3>Ventas Hoy</h3><p id="stat-ventas">0</p></div>
+          </div>
+        </section>
+
+        <!-- CLIENTES + HISTORIA CLÍNICA -->
+        <section id="section-clientes" class="section">
+          <h2>Gestión de Clientes</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Nuevo Cliente</h3>
+              <input id="cliente-nombre" placeholder="Nombre completo" />
+              <input id="cliente-telefono" placeholder="Teléfono" />
+              <input id="cliente-correo" placeholder="Correo electrónico" />
+              <label class="label-small">Fecha de Nacimiento</label>
+              <input id="cliente-fechaNacimiento" type="date" />
+              
+              <hr class="divider" />
+              <h4><i class="fas fa-file-medical"></i> Historia Clínica</h4>
+              <textarea id="cliente-historia" placeholder="Antecedentes patológicos (Diabetes, HTA), cirugías, alergias, uso previo de lentes..."></textarea>
+              
+              <button id="saveClienteBtn" class="btn-primary" style="width:100%"><i class="fas fa-save"></i> Guardar Ficha</button>
+              <p id="clientes-message" class="message"></p>
+            </div>
+            <div class="card"><h3>Base de Datos</h3><ul id="clientes-list" class="list"></ul></div>
+          </div>
+        </section>
+
+        <!-- PRODUCTOS -->
+        <section id="section-productos" class="section">
+          <h2>Inventario</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Alta de Producto</h3>
+              <input id="prod-codigo" placeholder="Código de barras / SKU" />
+              <input id="prod-nombre" placeholder="Nombre del producto" />
+              <input id="prod-categoria" placeholder="Categoría (Armazón, Sol, Accesorios)" />
+              <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                  <input id="prod-costo" type="number" step="0.01" placeholder="Costo $" />
+                  <input id="prod-precio" type="number" step="0.01" placeholder="Venta $" />
+              </div>
+              <input id="prod-stock" type="number" placeholder="Cantidad en Stock" />
+              <button id="saveProductoBtn" class="btn-primary" style="width:100%"><i class="fas fa-plus-circle"></i> Agregar</button>
+              <p id="productos-message" class="message"></p>
+            </div>
+            <div class="card"><h3>Catálogo Actual</h3><ul id="productos-list" class="list"></ul></div>
+          </div>
+        </section>
+
+        <!-- CITAS -->
+        <section id="section-citas" class="section">
+          <h2>Agenda de Citas</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Agendar Cita</h3>
+              <input id="cita-clienteNombre" placeholder="Nombre del paciente" />
+              <select id="cita-tipo">
+                <option value="examen visual">Examen visual</option>
+                <option value="control">Control / Ajuste</option>
+                <option value="lentes de contacto">Prueba Lentes</option>
+              </select>
+              <input id="cita-fecha" type="datetime-local" />
+              <textarea id="cita-notas" placeholder="Motivo o notas"></textarea>
+              <button id="saveCitaBtn" class="btn-primary" style="width:100%"><i class="fas fa-calendar-check"></i> Agendar</button>
+              <p id="citas-message" class="message"></p>
+            </div>
+            <div class="card"><h3>Próximas Citas</h3><ul id="citas-list" class="list"></ul></div>
+          </div>
+        </section>
+
+        <!-- RECETAS -->
+        <section id="section-recetas" class="section">
+          <h2>Recetas Oftálmicas</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Nueva Receta</h3>
+              <label for="rec-clienteId" class="label-small">Paciente</label>
+              <select id="rec-clienteId"></select>
+              <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                <input id="rec-optometrista" placeholder="Optometrista" />
+                <input id="rec-fecha" type="date" />
+              </div>
+              <h4 style="color:#38bdf8; margin: 0.5rem 0; font-size:0.9rem;">Ojo Derecho (OD)</h4>
+              <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                <input id="rec-esfera-od" placeholder="Esfera" />
+                <input id="rec-cilindro-od" placeholder="Cilindro" />
+                <input id="rec-eje-od" placeholder="Eje" />
+              </div>
+              <h4 style="color:#38bdf8; margin: 0.5rem 0; font-size:0.9rem;">Ojo Izquierdo (OI)</h4>
+              <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                <input id="rec-esfera-oi" placeholder="Esfera" />
+                <input id="rec-cilindro-oi" placeholder="Cilindro" />
+                <input id="rec-eje-oi" placeholder="Eje" />
+              </div>
+              <h4 style="color:#38bdf8; margin: 0.5rem 0; font-size:0.9rem;">Adición y DP</h4>
+              <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                <input id="rec-add-od" placeholder="ADD OD" />
+                <input id="rec-add-oi" placeholder="ADD OI" />
+                <input id="rec-dp" placeholder="DP (mm)" />
+              </div>
+              <textarea id="rec-notas" placeholder="Notas técnicas..."></textarea>
+              <button id="saveRecetaBtn" class="btn-primary" style="width:100%"><i class="fas fa-file-medical"></i> Guardar</button>
+              <p id="recetas-message" class="message"></p>
+            </div>
+            <div class="card"><h3>Historial</h3><ul id="recetas-list" class="list"></ul></div>
+          </div>
+        </section>
+
+        <!-- POS -->
+        <section id="section-pos" class="section">
+          <h2>Punto de Venta (POS)</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Nueva Venta</h3>
+              <label for="pos-clienteId" class="label-small">Cliente Registrado (Opcional)</label>
+              <select id="pos-clienteId"></select>
+              <input id="pos-clienteNombre" placeholder="Nombre cliente (Si no está registrado)" />
+              <textarea id="pos-recetaResumen" placeholder="Detalles o notas" style="height: 50px;"></textarea>
+              <select id="pos-metodoPago">
+                <option value="efectivo">Efectivo</option>
+                <option value="tarjeta">Tarjeta</option>
+                <option value="transferencia">Transferencia</option>
+                <option value="mixto">Mixto</option>
+              </select>
+              <hr class="divider" />
+              <div style="display:flex; gap:0.5rem;">
+                  <input id="pos-buscarProducto" placeholder="Código o nombre" />
+                  <input id="pos-cantidad" type="number" min="1" value="1" style="width: 70px;" />
+              </div>
+              <button id="pos-addItemBtn" class="btn-secondary" style="width:100%"><i class="fas fa-cart-plus"></i> Agregar al Carrito</button>
+              <div style="background: #0f172a; border-radius: 0.5rem; padding: 0.5rem; margin-top: 1rem;">
+                  <h4 style="margin-bottom:0.5rem; font-size: 0.9rem; color: #94a3b8;">Carrito</h4>
+                  <ul id="pos-cart-list" class="list" style="max-height: 150px; border:none;"></ul>
+                  <div style="text-align: right; margin-top: 0.5rem; border-top: 1px solid #334155; padding-top: 0.5rem;">
+                      Total: <strong id="pos-total" style="font-size: 1.2rem; color: #38bdf8;">.00</strong>
+                  </div>
+              </div>
+              <div class="grid" style="margin-top: 1rem; grid-template-columns: 1fr 2fr;">
+                  <button id="pos-clearCartBtn" class="btn-secondary" style="border-color: #ef4444; color: #ef4444;">Cancelar</button>
+                  <button id="pos-saveVentaBtn" class="btn-primary">Cobrar</button>
+              </div>
+              <p id="pos-message" class="message"></p>
+            </div>
+            <div class="card">
+              <h3>Historial de Ventas</h3>
+              <div class="filter-row">
+                <label for="pos-filtroEstado">Ver:</label>
+                <select id="pos-filtroEstado">
+                  <option value="todos">Todas</option>
+                  <option value="en_proceso">En proceso</option>
+                  <option value="listo">Listos</option>
+                  <option value="entregado">Entregados</option>
+                  <option value="cancelado">Cancelados</option>
+                </select>
+              </div>
+              <ul id="pos-ventas-list" class="list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- GARANTÍAS -->
+        <section id="section-garantias" class="section">
+          <h2>Gestión de Garantías</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Registrar Garantía</h3>
+              <label class="label-small">Código Orden o Referencia</label>
+              <input id="gar-orden" placeholder="Ej. OPT-2025-0045" />
+              
+              <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                  <div>
+                    <label class="label-small">Tipo de Lente</label>
+                    <select id="gar-tipo-lente">
+                        <option value="oftalmico">Lente Oftálmico</option>
+                        <option value="sol">Lente de Sol</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label-small">Motivo</label>
+                    <select id="gar-motivo">
+                        <option value="fabricacion">Defecto de Fábrica</option>
+                        <option value="adaptacion">Adaptación (Graduación)</option>
+                        <option value="tratamiento">Falla en Tratamiento</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                  </div>
+              </div>
+
+              <label class="label-small">Vencimiento de Garantía</label>
+              <input id="gar-fecha-fin" type="date" />
+              
+              <textarea id="gar-detalles" placeholder="Detalles de la incidencia..."></textarea>
+              
+              <button id="saveGarantiaBtn" class="btn-primary" style="width:100%"><i class="fas fa-shield-alt"></i> Registrar</button>
+              <p id="gar-message" class="message"></p>
+            </div>
+            <div class="card">
+              <h3>Garantías Activas</h3>
+              <ul id="garantias-list" class="list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- TALLER -->
+        <section id="section-taller" class="section">
+          <h2>Control de Taller</h2>
+          <div id="taller-board" class="taller-board"></div>
+        </section>
+
+        <!-- REPORTES -->
+        <section id="section-reportes" class="section">
+          <h2>Reportes</h2>
+          <div class="card" style="margin-bottom:0.75rem;">
+            <h3>Filtros</h3>
+            <div class="grid-2">
+              <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                <div><label class="label-small">Desde</label><input id="rep-desde" type="date" /></div>
+                <div><label class="label-small">Hasta</label><input id="rep-hasta" type="date" /></div>
+              </div>
+              <div class="filter-row" style="margin-top:0.5rem; justify-content: space-between;">
+                <div>
+                    <label style="font-size:0.85rem; color:#94a3b8;">Estado:</label>
+                    <select id="rep-estado">
+                      <option value="todos">Todos</option>
+                      <option value="en_proceso">En proceso</option>
+                      <option value="listo">Listo</option>
+                      <option value="entregado">Entregado</option>
+                      <option value="cancelado">Cancelado</option>
+                    </select>
+                </div>
+                <button id="rep-generarBtn" class="btn-secondary"><i class="fas fa-sync"></i> Generar</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><h3>Resumen</h3><div id="rep-resumen" class="rep-resumen"></div></div>
+            <div class="card"><h3>Detalle</h3><ul id="rep-lista" class="list"></ul></div>
+          </div>
+        </section>
+
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js');
+    }
+  </script>
+</body>
+</html>
