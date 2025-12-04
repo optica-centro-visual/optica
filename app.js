@@ -24,12 +24,13 @@ import {
 
 // === CONFIGURACIÓN FIREBASE ===
 const firebaseConfig = {
-  apiKey: "TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROYECTO",
-  storageBucket: "TU_PROYECTO.appspot.com",
-  messagingSenderId: "XXX",
-  appId: "XXX"
+  apiKey: "AIzaSyBqazHkAz-yhFd-u8DiQqUlkQs5ubiZVs8",
+  authDomain: "opticasebas-f555b.firebaseapp.com",
+  projectId: "opticasebas-f555b",
+  storageBucket: "opticasebas-f555b.firebasestorage.app",
+  messagingSenderId: "531972346728",
+  appId: "1:531972346728:web:e418be7654339a91897cdd",
+  measurementId: "G-TCNFTTBMGW"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -546,3 +547,4 @@ document.getElementById('rep-generarBtn').onclick = async () => {
     });
     document.getElementById('rep-resumen').innerHTML = '<p>Total: $' + total.toFixed(2) + '</p><p>Ventas: ' + count + '</p>';
 };
+
